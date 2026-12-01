@@ -118,6 +118,7 @@ DMA_HandleTypeDef hdma_uart4_rx;
 DMA_HandleTypeDef hdma_uart4_tx;
 
 /* USER CODE BEGIN PV */
+volatile uint8_t clock_on_hse = 0;   /* 1 = crystal (HSE), 0 = trimmed HSI */
 
 volatile SystemState_t system_state_t = SYS_STATE_FAULT_NONE; // current system state // RUN or FAULT
 volatile uint16_t adc1_raw_buffer[ADC1_NUM_CHANNELS * ADC1_SAMPLES_PER_CHANNEL]; // array to store ADC1 raw data. / data[CH0, CH1, CH0, CH1, ..., CH0, CH1]
@@ -189,6 +190,7 @@ static void MX_UART4_Init(void);
 static void MX_TIM3_Init(void);
 static void MX_IWDG_Init(void);
 /* USER CODE BEGIN PFP */
+static void Clock_TryHSE(void);
 
 void emergency_shutdown(void);
 bool emergency_recover(void);
@@ -250,7 +252,7 @@ int main(void)
   SystemClock_Config();
 
   /* USER CODE BEGIN SysInit */
-
+  Clock_TryHSE();
   /* USER CODE END SysInit */
 
   /* Initialize all configured peripherals */
@@ -1060,6 +1062,53 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
+/**
+  * Try to switch the PLL from the HSI to the 8 MHz crystal (HSE).
+  * Called after SystemClock_Config(), which leaves the chip on
+  * HSI -> PLL -> 180 MHz. If the crystal does not start within
+  * HSE_STARTUP_TIMEOUT (100 ms), nothing changes and the board
+  * keeps running on the trimmed HSI.
+  */
+static void Clock_TryHSE(void)
+{
+  RCC_OscInitTypeDef osc = {0};
+  RCC_ClkInitTypeDef clk = {0};
+
+  /* 1. Try to start the crystal on its own (the PLL is not touched yet). */
+  osc.OscillatorType = RCC_OSCILLATORTYPE_HSE;
+  osc.HSEState       = RCC_HSE_ON;
+  osc.PLL.PLLState   = RCC_PLL_NONE;
+  if (HAL_RCC_OscConfig(&osc) != HAL_OK)
+  {
+    /* No crystal or it failed: turn the HSE off and stay on the HSI. */
+    osc.HSEState = RCC_HSE_OFF;
+    (void)HAL_RCC_OscConfig(&osc);
+    clock_on_hse = 0;
+    return;
+  }
+
+  /* 2. Crystal is running. Move SYSCLK to the HSI while the PLL is rebuilt. */
+  clk.ClockType    = RCC_CLOCKTYPE_SYSCLK;
+  clk.SYSCLKSource = RCC_SYSCLKSOURCE_HSI;
+  if (HAL_RCC_ClockConfig(&clk, FLASH_LATENCY_5) != HAL_OK) { Error_Handler(); }
+
+  /* 3. Rebuild the PLL from the crystal: 8 MHz / 4 x 180 / 2 = 180 MHz. */
+  osc.OscillatorType = RCC_OSCILLATORTYPE_NONE;
+  osc.PLL.PLLState   = RCC_PLL_ON;
+  osc.PLL.PLLSource  = RCC_PLLSOURCE_HSE;
+  osc.PLL.PLLM       = 4;
+  osc.PLL.PLLN       = 180;
+  osc.PLL.PLLP       = RCC_PLLP_DIV2;
+  osc.PLL.PLLQ       = 2;
+  osc.PLL.PLLR       = 2;
+  if (HAL_RCC_OscConfig(&osc) != HAL_OK) { Error_Handler(); }
+
+  /* 4. Switch SYSCLK back to the PLL (same 180 MHz as before). */
+  clk.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
+  if (HAL_RCC_ClockConfig(&clk, FLASH_LATENCY_5) != HAL_OK) { Error_Handler(); }
+
+  clock_on_hse = 1;
+}
 
 /**
  * @brief  I2C bus clear (UM10204 Rev. 7.0, section 3.1.16).
