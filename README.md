@@ -1,6 +1,6 @@
 # CamosunROV STM32
 
-Firmware for the CamosunROV's STM32F446RE (Cortex-M4F) board, which runs the motors and sensors. It talks to a Raspberry Pi 4 over UART4: the Pi sends thruster and camera-tilt commands at 50 Hz, and the STM32 sends telemetry back at 50 Hz.
+Firmware for the CamosunROV's STM32F446RE (Cortex-M4F) board, aka control board, which runs the motors and sensors. It talks to a Raspberry Pi 4 over UART4: the Pi sends thruster and camera-tilt commands at 50 Hz, and the STM32 sends telemetry back at 50 Hz.
 
 Built with STM32CubeIDE 2.2.0 / STM32CubeMX 6.18.1, firmware package **STM32Cube FW_F4 V1.28.3**. [STM32F446RE datasheet](https://www.st.com/en/microcontrollers-microprocessors/stm32f446/documentation.html)
 
@@ -18,6 +18,45 @@ Built with STM32CubeIDE 2.2.0 / STM32CubeMX 6.18.1, firmware package **STM32Cube
 	- Battery voltage — resistor divider on ADC
 - Live fault flags in every telemetry frame
 - Status LEDs (red / yellow / green); SWO debug `printf` every 1.5 s
+
+<hr>
+
+## Programming the Board
+
+The board is programmed through its 6-pin SWD header, **J7**, using the ST-LINK programmer on a NUCLEO-F446RE (or any ST-LINK/V2-1). Pin 1 is marked by a white dot on the board next to the connector.
+
+**You will need:** a NUCLEO-F446RE, six jumper wires, a USB cable, STM32CubeIDE, and this project (**Code → Download ZIP**, extract it, then in STM32CubeIDE use **File → Import → Existing Projects into Workspace**).
+
+**Power:** J7 pin 1 (3.3 V) only lets the programmer sense the board's voltage; it does not power the board. Power the board while programming, either from the ROV's battery or from a benchtop power supply set within the battery's range (12 V to 16.8 V). A benchtop supply is recommended, since it is the safer option for bench work.
+
+> **WARNING – Propellers:** remove the propellers before powering the ROV for programming. The thrusters can move briefly while the board resets.
+
+**Wiring (J7 → Nucleo CN4, pin for pin):**
+| J7 pin (control board) | Signal | Nucleo CN4 pin |
+|:---:|-------|-------|
+| 1 | 3.3 V (voltage sense) | 1 (VDD_TARGET) |
+| 2 | SWCLK | 2 (SWCLK) |
+| 3 | GND | 3 (GND) |
+| 4 | SWDIO | 4 (SWDIO) |
+| 5 | NRST (reset) | 5 (NRST) |
+| 6 | SWO | 6 (SWO) |
+
+SWO is optional and only carries the debug `printf`, but connecting all six pins keeps the wiring simple.
+
+**Both CN2 jumpers on the Nucleo must be removed** (the two jumpers between the ST-LINK and NUCLEO markings). With them in place, the ST-LINK programs the Nucleo's own STM32 instead of this board.
+
+### Loading new firmware
+1. On the Nucleo, remove both CN2 jumpers.
+2. Connect J7 to the Nucleo's SWD header (CN4) with the six jumper wires, pin 1 to pin 1, pin 2 to pin 2, and so on.
+3. Plug the Nucleo into the laptop with the USB cable, then power the board.
+4. In STM32CubeIDE, open **Run → Debug Configurations → CamosunROV_STM32 Debug**. On the **Debugger** tab, set the probe to **ST-LINK (ST-LINK GDB server)**, the interface to **SWD** and the reset behaviour to **Connect under reset**.
+5. Click **Debug**. STM32CubeIDE builds the firmware, loads it, verifies it and halts at the start of `main()`. Click **Resume**; the status LEDs should run through their power-up sequence.
+6. For later updates, click **Run** instead of Debug. This loads the firmware and starts it straight away.
+7. When finished, power off the board, disconnect the jumper wires and close the enclosure.
+
+**If STM32CubeIDE cannot connect:** lower the SWD frequency to 480 kHz or less, check that J7 pin 1 reads 3.3 V with the board powered, or connect with STM32CubeProgrammer, which reports the chip ID and target voltage.
+
+**Keep the Pi and STM32 in step:** if `UART_DMA.h/.c` changes, update `rov/UART_DMA.py` in CamosunROV_Pi at the same time (and the reverse). With mismatched versions, every frame fails its checksum.
 
 <hr>
 
