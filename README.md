@@ -6,23 +6,6 @@ Built with STM32CubeIDE 2.2.0 / STM32CubeMX 6.18.1, firmware package **STM32Cube
 
 <hr>
 
-# TODO:
-- [ ] Test I2C Water Temperature Sensor firmware (waiting for sensor to arrive)
-- [ ] Test Recovery (restarts PWM generation, ADC reads, re-enables BKIN interrupts, etc.)
-- [ ] Find each ESC's deadband range (all motors still use the default 1450 µs / 1550 µs onset values)
-- [ ] Full Test on Custom on PCB
-- [ ] Test I2C bus clear on hardware (scope on SCL/SDA: hold SDA LOW with a jumper to GND, release it, check up to 9 SCL pulses + STOP and that the sensors come back)
-- [x] Full test of hardware prototype using Pilot UI
-- [x] Test IWDG on hardware (temporary `while (1) {}` in the main loop: chip resets within ~0.5 s, board boots normally)
-- [x] Test status LEDs on hardware (lamp test, boot sequence, each pattern in the LED table)
-- [x] Finish Emergency Shutdown Function
-- [x] UART to/from Pi
-- [X] Live I2C sensor fault detection + 1 s retry (code done)
-- [x] Live fault flags to the Pi (faults clear when they recover; only LEAK stays set)
-- [x] Test camera tilt servo on hardware
-
-<hr>
-
 ## Features
 - 6 thrusters, cut off in hardware on a leak (TIM1/TIM8 break input)
 - Camera tilt servo (MG90S)
