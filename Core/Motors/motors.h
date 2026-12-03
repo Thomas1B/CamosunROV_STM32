@@ -88,9 +88,9 @@ extern TIM_HandleTypeDef htim3; /* the real variable lives in main.c */
  *
  *   e.g. to cap forward thrust at 80 %, set MOTOR_MAX_PULSE to 1820.0f.
  */
-#define MOTOR_MIN_PULSE      1200.0f  	// 1100.0f is the ESC's hardware minimum, DO NOT GO LOWER
+#define MOTOR_MIN_PULSE      1140.0f  	// 1100.0f is the ESC's hardware minimum, DO NOT GO LOWER
 #define MOTOR_NEUTRAL_PULSE  1500.0f 	// 1500.0f is the ESC's stop point, DO NOT CHANGE
-#define MOTOR_MAX_PULSE      1800.0f 	// 1900.0f is the ESC's hardware maximum, DO NOT GO HIGHER
+#define MOTOR_MAX_PULSE      1860.0f 	// 1900.0f is the ESC's hardware maximum, DO NOT GO HIGHER
 
 /*
  * Per-motor pulse calibration, in microseconds.
@@ -106,23 +106,23 @@ extern TIM_HandleTypeDef htim3; /* the real variable lives in main.c */
  * re-tuning; motors.c uses these constants directly, so no other file needs to change.
  */
 
-#define MOTOR1_REVERSE_ONSET_PULSE  1450.0f
-#define MOTOR1_FORWARD_ONSET_PULSE  1550.0f
+#define MOTOR1_REVERSE_ONSET_PULSE  1475.0f
+#define MOTOR1_FORWARD_ONSET_PULSE  1525.0f
 
-#define MOTOR2_REVERSE_ONSET_PULSE  1450.0f
-#define MOTOR2_FORWARD_ONSET_PULSE  1550.0f
+#define MOTOR2_REVERSE_ONSET_PULSE  1475.0f
+#define MOTOR2_FORWARD_ONSET_PULSE  1525.0f
 
-#define MOTOR3_REVERSE_ONSET_PULSE  1450.0f
-#define MOTOR3_FORWARD_ONSET_PULSE  1550.0f
+#define MOTOR3_REVERSE_ONSET_PULSE  1475.0f
+#define MOTOR3_FORWARD_ONSET_PULSE  1525.0f
 
-#define MOTOR4_REVERSE_ONSET_PULSE  1450.0f
-#define MOTOR4_FORWARD_ONSET_PULSE  1550.0f
+#define MOTOR4_REVERSE_ONSET_PULSE  1475.0f
+#define MOTOR4_FORWARD_ONSET_PULSE  1525.0f
 
-#define MOTOR5_REVERSE_ONSET_PULSE  1450.0f
-#define MOTOR5_FORWARD_ONSET_PULSE  1550.0f
+#define MOTOR5_REVERSE_ONSET_PULSE  1475.0f
+#define MOTOR5_FORWARD_ONSET_PULSE  1525.0f
 
-#define MOTOR6_REVERSE_ONSET_PULSE  1450.0f
-#define MOTOR6_FORWARD_ONSET_PULSE  1550.0f
+#define MOTOR6_REVERSE_ONSET_PULSE  1475.0f
+#define MOTOR6_FORWARD_ONSET_PULSE  1525.0f
 
 /*
  * DO NOT CHANGE
